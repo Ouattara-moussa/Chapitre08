@@ -1,6 +1,8 @@
 package bookstoread;
 
+import java.time.Year;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class BookShelf {
@@ -10,11 +12,26 @@ public class BookShelf {
         return Collections.unmodifiableList(books);
     }
 
-    public void add(Book... booksToAdd) {
-        books.addAll(Arrays.asList(booksToAdd));
+    public void add(Book... bookToAdd) {
+        books.addAll(Arrays.asList(bookToAdd));
     }
+
     public List<Book> arrange() {
-        return books.stream().sorted().collect(Collectors.toList());
+        return arrange(Comparator.naturalOrder());
     }
+    public List<Book> arrange(Comparator<Book> criteria) {
+        return books.stream().sorted(criteria).collect(Collectors.toList());
+
+    }
+
+    public Map<Year, List<Book>> groupByPublicationYear() {
+        return this.groupBy(book ->
+                Year.of(book.getPublishedOn().getYear()));
+    }
+
+    public <K> Map<K, List<Book>> groupBy(Function<Book, K> fx) {
+        return books.stream().collect(Collectors.groupingBy(fx));
+    }
+
 
 }
